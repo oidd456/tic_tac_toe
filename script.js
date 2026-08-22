@@ -11,6 +11,19 @@ function gameboard() {
         }
     }
 
+    function checkWin() {
+        let (outcome, win) = roundCheck(blocks) 
+        if (win) {
+            blocks.forEach(element => element = "")
+            return `Game is won by ${win}`
+        }
+    }
+
+    function getBoard() {
+        return blocks;
+    }
+
+    return {getBoard, updateBlock, checkWin};
 }
 
 // Build a funnction to understand if a game is won 
@@ -31,7 +44,7 @@ function roundCheck(blocks) {
     const winningLine = allLines.find(line => isWinningLine(line))
 
     if (winningLine) {
-        return {won: true, winner: winner: winningLine[0]}
+        return {won: true, winner: winningLine[0]}
     } else {
         return {won: false, winner: null }
     }
