@@ -1,18 +1,42 @@
-function gameboard(play) {
-    // Row 1
-    let blockA;
-    let blockB;
-    let blockC;
-    // Row 2
-    let blockD;
-    let blockE;
-    let blockF;
-    // Row 3 
-    let blockG;
-    let blockH;
-    let blockI;  
+function gameboard() {
+    let blocks = ["", "", "", "","","","","",""]  
 
-    let Row1 = [blockA,blockB,blockC]
-    let Row2 = [blockD,blockE,blockF]
-    let Row3 = [blockG,blockH,blockI]
+    // Build function to update block 
+    function updateBlock(index, value) {
+        if (blocks[index] === "") {
+            blocks[index] = value;
+            return true
+        } else {
+            return false
+        }
+    }
+
+}
+
+// Build a funnction to understand if a game is won 
+
+function roundCheck(blocks) {
+    let row1 = [blocks[0], blocks[1], blocks[2]]
+    let row2 = [blocks[3], blocks[4], blocks[5]]
+    let row3 = [blocks[6], blocks[7], blocks[8]]
+
+    let colA = [blocks[0],blocks[3],blocks[6]]
+    let colB = [blocks[1],blocks[4],blocks[7]]
+    let colC = [blocks[2],blocks[5],blocks[8]]
+
+    let diagA = [blocks[0], blocks[4], blocks[8]]
+    let diagB = [blocks[2], blocks[4], blocks[6]]
+
+    const allLines = [colA, colB, colC, diagA, diagB, row1,row2,row3]
+    const winningLine = allLines.find(line => isWinningLine(line))
+
+    if (winningLine) {
+        return {won: true, winner: winner: winningLine[0]}
+    } else {
+        return {won: false, winner: null }
+    }
+}
+
+function isWinningLine(line) {
+    return line[0] !== "" && line.every(element => element === line[0])
 }
