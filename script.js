@@ -1,55 +1,76 @@
-function gameboard() {
+const gameBoard = ( () => {
     let blocks = ["", "", "", "","","","","",""]  
 
-    // Build function to update block 
-    function updateBlock(index, value) {
-        if (blocks[index] === "") {
-            blocks[index] = value;
-            return true
-        } else {
-            return false
-        }
+    function getBoard() {
+        return [...blocks];
+    }
+
+    function updateBoard(position, activePlayer) {
+        if (blocks[position] !== "") return false
+        blocks[position] = activePlayer;
+        return true
     }
 
     function checkWin() {
-        let (outcome, win) = roundCheck(blocks) 
-        if (win) {
-            blocks.forEach(element => element = "")
-            return `Game is won by ${win}`
+        // roundCheck logic here, but refactored
+        let col1 = [blocks[0], blocks[3], blocks[6]];
+        let col2 = [blocks[1], blocks[4], blocks[7]];
+        let col3 = [blocks[2], blocks[5], blocks[8]];
+        let diag1 = [blocks[0], blocks[4], blocks[8]];
+        let diag2 = [blocks[2], blocks[4], blocks[6]];
+        let row1 = [blocks[0], blocks[1], blocks[2]];
+        let row2 = [blocks[3], blocks[4], blocks[5]];
+        let row3 = [blocks[6], blocks[7], blocks[8]];
+
+        const allLines = [row1, row2, row3, col1, col2, col3, diag1, diag2];
+
+        const winningLine = allLines.find(line => isWinningLine(line));
+        
+        if (winningLine) {
+            return { won: true, winner: winningLine[0] };
         }
+        return { won: false, winner: null };
     }
 
-    function getBoard() {
-        return blocks;
+    function isWinningLine(line) {
+        return line[0] !== "" && line.every(element => element === line[0]);
     }
 
-    return {getBoard, updateBlock, checkWin};
-}
+    return {getBoard, updateBoard, checkWin};
+}) ();
 
-// Build a funnction to understand if a game is won 
+// Create gameController 
+const gameController = (() => {
+    let players = ["X","O"]
+    let gameOver = false;
 
-function roundCheck(blocks) {
-    let row1 = [blocks[0], blocks[1], blocks[2]]
-    let row2 = [blocks[3], blocks[4], blocks[5]]
-    let row3 = [blocks[6], blocks[7], blocks[8]]
+    // Figure out whos turn it is 
+    let activePlayer = players[0]
 
-    let colA = [blocks[0],blocks[3],blocks[6]]
-    let colB = [blocks[1],blocks[4],blocks[7]]
-    let colC = [blocks[2],blocks[5],blocks[8]]
 
-    let diagA = [blocks[0], blocks[4], blocks[8]]
-    let diagB = [blocks[2], blocks[4], blocks[6]]
+    // Now the active player should be able to make the move 
+    function makeMove(position) { // postion between 0-9
+        // Ensure the game is still playing
+        if (gameOver) return "Game is over";
 
-    const allLines = [colA, colB, colC, diagA, diagB, row1,row2,row3]
-    const winningLine = allLines.find(line => isWinningLine(line))
+        const moved = gameBoard.updateBoard(position, activePlayer)
 
-    if (winningLine) {
-        return {won: true, winner: winningLine[0]}
-    } else {
-        return {won: false, winner: null }
-    }
-}
+        // report invalid move
+        if (!moved) return "Invalid Move - try again"
 
-function isWinningLine(line) {
-    return line[0] !== "" && line.every(element => element === line[0])
-}
+        if (moved) {
+            // Update playre
+            activePlayer = activePlayer === players[0] ? players[1] : players[0]
+
+            // check Win
+            const gameStatus = gameBoard.checkWin()
+            if (gameStatus.won) {
+                gameOver = true
+                return `Game over ${gameStatus.winner} won`
+            } 
+
+        }
+
+        }
+    return {makeMove}
+}) ();
