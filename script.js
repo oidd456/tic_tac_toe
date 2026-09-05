@@ -1,6 +1,8 @@
 const gameBoard = ( () => {
     let blocks = ["", "", "", "","","","","",""]  
 
+    // neeed to add a function to see if board is full
+    // need a reset function as well
     function getBoard() {
         return [...blocks];
     }
