@@ -38,7 +38,17 @@ const gameBoard = ( () => {
         return line[0] !== "" && line.every(element => element === line[0]);
     }
 
-    return {getBoard, updateBoard, checkWin};
+    // Resets the board 
+    function resetBoard() {
+        blocks = ["", "", "", "","","","","",""];
+    }
+
+    // Check if board if full 
+    function isBoardFull() {
+        return blocks.every(block => block !== ""); 
+    }
+
+    return {getBoard, updateBoard, checkWin, resetBoard, isBoardFull};
 }) ();
 
 // Create gameController 
@@ -71,8 +81,21 @@ const gameController = (() => {
                 return `Game over ${gameStatus.winner} won`
             } 
 
+            const tie = gameBoard.isBoardFull()
+            if (tie) {
+                gameOver = true;
+                return "Game over - tie"
+            }
+
         }
 
         }
-    return {makeMove}
+    
+    const resetGame = () => {
+        gameBoard.resetBoard()
+        activePlayer = players[0]
+        gameOver = false
+    }
+    return {makeMove, resetGame}
 }) ();
+
