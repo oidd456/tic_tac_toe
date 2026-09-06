@@ -122,12 +122,13 @@ const displayController = (() => {
     // For all data points
     function inputAction(e) {
         const dataInput = e.target.dataset.index 
+        const statusOutput = document.querySelector(".status-message")
         const move = gameController.makeMove(parseInt(dataInput))
         if (move.success) {
             e.target.textContent = move.currentPlayer;
-            console.log(move.board)
+            statusOutput.textContent = move.message;
         } else {
-            console.log(move.message);
+            statusOutput.textContent = move.message
         }
     }
 
