@@ -136,5 +136,13 @@ const displayController = (() => {
         cell.addEventListener("click",inputAction)
     });
 
+    function resetBoard() {
+        gameController.resetGame();
+        document.querySelectorAll(".cell").forEach(cell => {cell.textContent="";});
+    }
+
+    let btn = document.querySelector(".reset")
+    btn.addEventListener("click",resetBoard)
+
     return {};
 }) ();
