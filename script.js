@@ -63,28 +63,44 @@ const gameController = (() => {
     // Now the active player should be able to make the move 
     function makeMove(position) { // postion between 0-9
         // Ensure the game is still playing
-        if (gameOver) return "Game is over";
+        if (gameOver) return {success:false, message: "Game is Over"};
 
         const moved = gameBoard.updateBoard(position, activePlayer)
 
         // report invalid move
-        if (!moved) return "Invalid Move - try again"
+        if (!moved) {return {success:false, message: "Invalid move"}}
 
         if (moved) {
             // Update playre
+            const playerWhoMoved = activePlayer;
             activePlayer = activePlayer === players[0] ? players[1] : players[0]
 
             // check Win
             const gameStatus = gameBoard.checkWin()
             if (gameStatus.won) {
                 gameOver = true
-                return `Game over ${gameStatus.winner} won`
+                return {success:true, 
+                    message: `Game over ${gameStatus.winner} won`,
+                    currentPlayer : playerWhoMoved,
+                    gameOver: true,
+                    winner: gameStatus.winner};
             } 
 
             const tie = gameBoard.isBoardFull()
             if (tie) {
                 gameOver = true;
-                return "Game over - tie"
+                return { success: true,
+                    message: "Game over, tie",
+                    currentPlayer : playerWhoMoved,
+                    gameOver: true,
+                    isTie: true
+                };
+            }
+
+            return {success: true, 
+                message : "Move made",
+                currentPlayer : playerWhoMoved,
+                board: gameBoard.getBoard()
             }
 
         }
@@ -96,5 +112,29 @@ const gameController = (() => {
         activePlayer = players[0]
         gameOver = false
     }
-    return {makeMove, resetGame}
+
+    const getActivePlayer = () => activePlayer;
+
+    return {makeMove, resetGame, getActivePlayer}
+}) ();
+
+const displayController = (() => {
+    // For all data points
+    function inputAction(e) {
+        const dataInput = e.target.dataset.index 
+        const move = gameController.makeMove(parseInt(dataInput))
+        if (move.success) {
+            e.target.textContent = move.currentPlayer;
+            console.log(move.board)
+        } else {
+            console.log(move.message);
+        }
+    }
+
+    const cells = document.querySelectorAll('.cell')
+    cells.forEach(cell => {
+        cell.addEventListener("click",inputAction)
+    });
+
+    return {};
 }) ();
